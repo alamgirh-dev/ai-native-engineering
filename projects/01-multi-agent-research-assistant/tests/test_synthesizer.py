@@ -1,0 +1,103 @@
+from research_assistant.graph.builder import synthesizer_node
+from research_assistant.schemas.state import (
+    Citation,
+    EvidenceRecord,
+    ReviewDecision,
+    SourceMetadata,
+    TaskOutcome,
+)
+
+
+def test_synthesizer_includes_evidence_and_citations():
+    evidence = EvidenceRecord(
+        evidence_id="evidence_001",
+        task_id="task_001",
+        content="LangGraph supports graph-based agent orchestration.",
+        sources=[
+            SourceMetadata(
+                source_id="source_001",
+                title="LangGraph Documentation",
+                url="https://docs.langchain.com/oss/python/langgraph/overview",
+            )
+        ],
+        citations=[
+            Citation(
+                citation_id="citation_001",
+                source_id="source_001",
+                locator="Overview",
+            )
+        ],
+    )
+
+    result = synthesizer_node(
+        {
+            "research_question": "How does LangGraph support agent orchestration?",
+            "evidence": [evidence],
+        }
+    )
+
+    report = result["final_report"]
+
+    assert result["status"] == "completed"
+    assert report.used_evidence_ids == ["evidence_001"]
+    assert report.used_citation_ids == ["citation_001"]
+    assert "LangGraph supports graph-based agent orchestration." in report.content
+    assert "LangGraph Documentation" in report.content
+    assert "[citation_001]" in report.content
+    assert report.limitations == []
+
+
+def test_synthesizer_reports_missing_evidence():
+    result = synthesizer_node(
+        {
+            "research_question": "What are the benefits of multi-agent systems?",
+            "evidence": [],
+        }
+    )
+
+    report = result["final_report"]
+
+    assert result["status"] == "completed"
+    assert report.used_evidence_ids == []
+    assert report.used_citation_ids == []
+    assert report.limitations
+    assert "No evidence was collected" in report.content
+
+
+def test_synthesizer_includes_review_gaps_and_contradictions():
+    decision = ReviewDecision(
+        sufficient=False,
+        needs_more_research=True,
+        gaps=["Missing performance comparison."],
+        contradictions=["Sources disagree about scalability."],
+        feedback="More research is required.",
+    )
+
+    outcome = TaskOutcome(
+        task_id="task_001",
+        status="partial",
+        evidence_count=1,
+        summary="Partial research completed.",
+    )
+
+    result = synthesizer_node(
+        {
+            "research_question": "How scalable are multi-agent systems?",
+            "evidence": [],
+            "review_decision": decision,
+            "task_outcomes": [outcome],
+        }
+    )
+
+    report = result["final_report"]
+
+    assert "Missing performance comparison." in report.limitations
+    assert any(
+        "Unresolved contradictions" in limitation
+        for limitation in report.limitations
+    )
+    assert any(
+        "task_001" in limitation
+        for limitation in report.limitations
+    )
+    assert "Limitations and Uncertainty" in report.content

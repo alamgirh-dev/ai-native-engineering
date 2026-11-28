@@ -22,7 +22,10 @@ def test_research_graph_initializes_state():
     assert result["task_outcomes"] == []
     assert result["review_history"] == []
     assert result["errors"] == []
-    assert result["status"] == "pending"
+    assert result["status"] == "completed"
+    assert result["final_report"].used_evidence_ids == []
+    assert "No evidence was collected" in result["final_report"].content
+    assert result["final_report"].limitations
 
 
 
@@ -89,5 +92,8 @@ def test_research_graph_dispatches_tasks_to_parallel_researchers():
     assert decision.needs_more_research is True
     assert len(decision.gaps) == 3
     assert decision.recommended_next_tasks == []
-    assert result["status"] == "reviewing"
+    assert result["status"] == "completed"
+    assert result["final_report"].used_evidence_ids == []
+    assert result["final_report"].limitations
+    assert "Limitations and Uncertainty" in result["final_report"].content
 

@@ -5,6 +5,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Send
 
 from research_assistant.schemas.state import (
+    FinalReport,
     ResearchPlan,
     ResearchState,
     ResearchTask,
@@ -55,7 +56,7 @@ def dispatch_research_tasks(state: ResearchState) -> list[Send] | str:
     tasks = state.get("research_tasks", [])
 
     if not tasks:
-        return END
+        return "synthesizer"
 
     return [
         Send("researcher", {"task": task})
@@ -147,12 +148,13 @@ def reviewer_node(state: ResearchState) -> dict:
     }
 
 
+
 def route_after_review(state: ResearchState) -> str:
-    """Continue only when more research is needed and cycles remain."""
+    """Continue research when needed; otherwise synthesize the report."""
     decision = state.get("review_decision")
 
     if decision is None:
-        return END
+        return "synthesizer"
 
     research_cycle = state.get("research_cycle", 0)
     max_cycles = state.get("max_research_cycles", 2)
@@ -160,7 +162,7 @@ def route_after_review(state: ResearchState) -> str:
     if decision.needs_more_research and research_cycle < max_cycles:
         return "prepare_followup"
 
-    return END
+    return "synthesizer"
 
 
 def prepare_followup(state: ResearchState) -> dict:
@@ -173,6 +175,150 @@ def prepare_followup(state: ResearchState) -> dict:
         "status": "researching",
     }
 
+def synthesizer_node(state: ResearchState) -> dict:
+    """Create a deterministic, evidence-grounded final research report."""
+    research_question = state["research_question"]
+    evidence_records = state.get("evidence", [])
+    review_decision = state.get("review_decision")
+    task_outcomes = state.get("task_outcomes", [])
+
+    evidence_ids: list[str] = []
+    citation_ids: list[str] = []
+    citation_sources: dict[str, str] = {}
+    report_sections: list[str] = []
+    limitations: list[str] = []
+
+    seen_evidence_ids: set[str] = set()
+
+    for record in evidence_records:
+        if record.evidence_id in seen_evidence_ids:
+            raise ValueError(
+                f"Duplicate evidence ID found in research state: "
+                f"{record.evidence_id}"
+            )
+
+        seen_evidence_ids.add(record.evidence_id)
+        evidence_ids.append(record.evidence_id)
+
+        report_sections.append(
+            f"### Evidence: {record.evidence_id}\n{record.content}"
+        )
+
+        source_by_id = {
+            source.source_id: source
+            for source in record.sources
+        }
+
+        record_citations: list[str] = []
+
+        for citation in record.citations:
+            source = source_by_id[citation.source_id]
+
+            if citation.citation_id not in citation_sources:
+                citation_ids.append(citation.citation_id)
+                citation_sources[citation.citation_id] = (
+                    f"{source.title} — {source.url}"
+                )
+
+            reference = f"[{citation.citation_id}]"
+
+            if citation.locator:
+                reference += f" ({citation.locator})"
+
+            record_citations.append(reference)
+
+        if record_citations:
+            report_sections.append(
+                "Citations: " + ", ".join(record_citations)
+            )
+        else:
+            report_sections.append(
+                "Citations: No citations attached to this evidence."
+            )
+            limitations.append(
+                f"Evidence {record.evidence_id} has no citations."
+            )
+
+    if not evidence_records:
+        report_sections.append(
+            "No research evidence was collected. "
+            "The findings cannot be substantiated."
+        )
+        limitations.append(
+            "No evidence was collected by the research workers."
+        )
+
+    if review_decision is not None:
+        limitations.extend(review_decision.gaps)
+
+        if review_decision.contradictions:
+            limitations.append(
+                "Unresolved contradictions: "
+                + "; ".join(review_decision.contradictions)
+            )
+
+        if not review_decision.sufficient:
+            limitations.append(
+                "The reviewer did not consider the available evidence sufficient."
+            )
+
+    for outcome in task_outcomes:
+        if outcome.status != "completed":
+            limitations.append(
+                f"Research task {outcome.task_id} finished with "
+                f"status '{outcome.status}'."
+            )
+
+    if not citation_ids and evidence_records:
+        limitations.append(
+            "The report contains evidence without verifiable citation references."
+        )
+
+    sources_section = [
+        f"[{citation_id}] {source_description}"
+        for citation_id, source_description in citation_sources.items()
+    ]
+
+    content_parts = [
+        "# Research Report",
+        f"## Research Question\n{research_question}",
+        "## Findings",
+        *report_sections,
+    ]
+
+    if sources_section:
+        content_parts.extend(
+            [
+                "## Sources",
+                *sources_section,
+            ]
+        )
+
+    if limitations:
+        content_parts.extend(
+            [
+                "## Limitations and Uncertainty",
+                *[f"- {limitation}" for limitation in dict.fromkeys(limitations)],
+            ]
+        )
+    else:
+        content_parts.append(
+            "## Limitations and Uncertainty\n"
+            "No unresolved limitations were reported by the review stage."
+        )
+
+    report = FinalReport(
+        content="\n\n".join(content_parts),
+        used_evidence_ids=evidence_ids,
+        used_citation_ids=citation_ids,
+        limitations=list(dict.fromkeys(limitations)),
+    )
+
+    return {
+        "final_report": report,
+        "status": "completed",
+    }
+
 
 def build_graph():
     """Build and compile the bounded parallel research workflow."""
@@ -183,6 +329,7 @@ def build_graph():
     builder.add_node("researcher", researcher_node)
     builder.add_node("reviewer", reviewer_node)
     builder.add_node("prepare_followup", prepare_followup)
+    builder.add_node("synthesizer", synthesizer_node)
 
     builder.add_edge(START, "initialize")
     builder.add_edge("initialize", "planner")
@@ -203,5 +350,7 @@ def build_graph():
         "prepare_followup",
         dispatch_research_tasks,
     )
+    
+    builder.add_edge("synthesizer", END)
 
     return builder.compile()
