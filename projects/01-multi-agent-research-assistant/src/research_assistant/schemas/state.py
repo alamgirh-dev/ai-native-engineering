@@ -158,13 +158,28 @@ class ErrorRecord(SchemaModel):
 
 
 class FinalReport(SchemaModel):
+    """Validated final report produced by the synthesizer."""
+
     content: str
     used_evidence_ids: list[str] = Field(default_factory=list)
+    used_citation_ids: list[str] = Field(default_factory=list)
     limitations: list[str] = Field(default_factory=list)
     generated_at: datetime = Field(
         default_factory=lambda: datetime.now(UTC)
     )
 
+    @model_validator(mode="after")
+    def validate_report_references(self) -> FinalReport:
+        if not self.content.strip():
+            raise ValueError("Final report content must not be empty.")
+
+        if len(self.used_evidence_ids) != len(set(self.used_evidence_ids)):
+            raise ValueError("Duplicate evidence IDs found in final report.")
+
+        if len(self.used_citation_ids) != len(set(self.used_citation_ids)):
+            raise ValueError("Duplicate citation IDs found in final report.")
+
+        return self
 
 # -------------------------------------------------------------------
 # LangGraph shared state
