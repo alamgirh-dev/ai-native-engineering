@@ -23,3 +23,50 @@ def test_research_graph_initializes_state():
     assert result["review_history"] == []
     assert result["errors"] == []
     assert result["status"] == "pending"
+
+
+def test_research_graph_dispatches_tasks_to_parallel_researchers():
+    graph = build_graph()
+
+    tasks = [
+        {
+            "task_id": "task_001",
+            "topic": "Agent orchestration",
+            "instructions": "Investigate agent orchestration patterns.",
+            "expected_output": "A summary of orchestration patterns.",
+            "priority": 5,
+        },
+        {
+            "task_id": "task_002",
+            "topic": "State management",
+            "instructions": "Investigate shared state management.",
+            "expected_output": "A summary of state management approaches.",
+            "priority": 4,
+        },
+        {
+            "task_id": "task_003",
+            "topic": "Multi-agent coordination",
+            "instructions": "Investigate coordination between agents.",
+            "expected_output": "A summary of coordination strategies.",
+            "priority": 3,
+        },
+    ]
+
+    result = graph.invoke(
+        {
+            "research_question": "How do multi-agent AI systems work?",
+            "session_id": "parallel_test_001",
+            "research_tasks": tasks,
+        }
+    )
+
+    outcomes = result["task_outcomes"]
+
+    assert len(outcomes) == 3
+    assert {outcome.task_id for outcome in outcomes} == {
+        "task_001",
+        "task_002",
+        "task_003",
+    }
+    assert all(outcome.status == "partial" for outcome in outcomes)
+    assert result["status"] == "researching"
