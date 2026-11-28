@@ -25,6 +25,7 @@ def test_research_graph_initializes_state():
     assert result["status"] == "pending"
 
 
+
 def test_research_graph_dispatches_tasks_to_parallel_researchers():
     graph = build_graph()
 
@@ -62,20 +63,31 @@ def test_research_graph_dispatches_tasks_to_parallel_researchers():
 
     outcomes = result["task_outcomes"]
 
-    assert len(outcomes) == 3
-    assert {outcome.task_id for outcome in outcomes} == {
+    expected_task_ids = {
         "task_001",
         "task_002",
         "task_003",
+        "task_001_followup_1",
+        "task_002_followup_1",
+        "task_003_followup_1",
+        "task_001_followup_1_followup_2",
+        "task_002_followup_1_followup_2",
+        "task_003_followup_1_followup_2",
     }
+
+    assert len(outcomes) == 9
+    assert {outcome.task_id for outcome in outcomes} == expected_task_ids
     assert all(outcome.status == "partial" for outcome in outcomes)
-    
-    assert result["status"] == "reviewing"
+
+    assert result["research_cycle"] == 2
+    assert result["max_research_cycles"] == 2
+    assert len(result["review_history"]) == 3
 
     decision = result["review_decision"]
 
     assert decision.sufficient is False
     assert decision.needs_more_research is True
     assert len(decision.gaps) == 3
-    assert len(decision.recommended_next_tasks) == 3
-    assert len(result["review_history"]) == 1
+    assert decision.recommended_next_tasks == []
+    assert result["status"] == "reviewing"
+

@@ -88,7 +88,9 @@ def reviewer_node(state: ResearchState) -> dict:
     gaps: list[str] = []
     recommended_tasks: list[ResearchTask] = []
 
-    next_cycle = state.get("research_cycle", 0) + 1
+    research_cycle = state.get("research_cycle", 0)
+    max_cycles = state.get("max_research_cycles", 2)
+    next_cycle = research_cycle + 1
 
     for task in tasks:
         outcome = outcomes.get(task.task_id)
@@ -105,18 +107,19 @@ def reviewer_node(state: ResearchState) -> dict:
         else:
             gaps.append(f"Task did not complete successfully: {task.task_id}")
 
-        recommended_tasks.append(
-            ResearchTask(
-                task_id=f"{task.task_id}_followup_{next_cycle}",
-                topic=task.topic,
-                instructions=(
-                    f"Continue the research task: {task.instructions} "
-                    "Address the evidence gap identified by the reviewer."
-                ),
-                expected_output=task.expected_output,
-                priority=task.priority,
+        if research_cycle < max_cycles:
+            recommended_tasks.append(
+                ResearchTask(
+                    task_id=f"{task.task_id}_followup_{next_cycle}",
+                    topic=task.topic,
+                    instructions=(
+                        f"Continue the research task: {task.instructions} "
+                        "Address the evidence gap identified by the reviewer."
+                    ),
+                    expected_output=task.expected_output,
+                    priority=task.priority,
+                )
             )
-        )
 
     sufficient = not gaps
 
@@ -128,7 +131,11 @@ def reviewer_node(state: ResearchState) -> dict:
         feedback=(
             "Research evidence is sufficient."
             if sufficient
-            else "Additional research is needed to address the identified gaps."
+            else (
+                "Maximum research cycles reached; unresolved gaps remain."
+                if research_cycle >= max_cycles
+                else "Additional research is needed to address the identified gaps."
+            )
         ),
         recommended_next_tasks=recommended_tasks,
     )
@@ -140,14 +147,42 @@ def reviewer_node(state: ResearchState) -> dict:
     }
 
 
+def route_after_review(state: ResearchState) -> str:
+    """Continue only when more research is needed and cycles remain."""
+    decision = state.get("review_decision")
+
+    if decision is None:
+        return END
+
+    research_cycle = state.get("research_cycle", 0)
+    max_cycles = state.get("max_research_cycles", 2)
+
+    if decision.needs_more_research and research_cycle < max_cycles:
+        return "prepare_followup"
+
+    return END
+
+
+def prepare_followup(state: ResearchState) -> dict:
+    """Prepare the next bounded research cycle."""
+    decision = state["review_decision"]
+
+    return {
+        "research_tasks": decision.recommended_next_tasks,
+        "research_cycle": state.get("research_cycle", 0) + 1,
+        "status": "researching",
+    }
+
+
 def build_graph():
-    """Build and compile the parallel research workflow graph."""
+    """Build and compile the bounded parallel research workflow."""
     builder = StateGraph(ResearchState)
 
     builder.add_node("initialize", initialize_state)
     builder.add_node("planner", planner_node)
     builder.add_node("researcher", researcher_node)
     builder.add_node("reviewer", reviewer_node)
+    builder.add_node("prepare_followup", prepare_followup)
 
     builder.add_edge(START, "initialize")
     builder.add_edge("initialize", "planner")
@@ -158,6 +193,15 @@ def build_graph():
     )
 
     builder.add_edge("researcher", "reviewer")
-    builder.add_edge("reviewer", END)
+
+    builder.add_conditional_edges(
+        "reviewer",
+        route_after_review,
+    )
+
+    builder.add_conditional_edges(
+        "prepare_followup",
+        dispatch_research_tasks,
+    )
 
     return builder.compile()
