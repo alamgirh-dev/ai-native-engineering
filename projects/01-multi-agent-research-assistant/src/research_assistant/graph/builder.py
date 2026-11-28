@@ -175,10 +175,89 @@ def prepare_followup(state: ResearchState) -> dict:
         "status": "researching",
     }
 
+
+def validate_evidence_integrity(evidence_records) -> None:
+    """Validate source and citation identity across evidence records."""
+    seen_evidence_ids: set[str] = set()
+    source_signatures: dict[str, tuple] = {}
+    citation_signatures: dict[str, tuple] = {}
+
+    for record in evidence_records:
+        if record.evidence_id in seen_evidence_ids:
+            raise ValueError(
+                f"Duplicate evidence ID found in research state: "
+                f"{record.evidence_id}"
+            )
+
+        seen_evidence_ids.add(record.evidence_id)
+
+        source_by_id = {
+            source.source_id: source
+            for source in record.sources
+        }
+
+        for source in record.sources:
+            source_signature = (
+                source.title,
+                str(source.url),
+                source.publisher,
+                source.published_at,
+            )
+
+            existing_source = source_signatures.get(source.source_id)
+
+            if (
+                existing_source is not None
+                and existing_source != source_signature
+            ):
+                raise ValueError(
+                    f"Conflicting source metadata found for source ID: "
+                    f"{source.source_id}"
+                )
+
+            source_signatures[source.source_id] = source_signature
+
+        for citation in record.citations:
+            source = source_by_id.get(citation.source_id)
+
+            if source is None:
+                raise ValueError(
+                    f"Citation {citation.citation_id} references "
+                    f"missing source: {citation.source_id}"
+                )
+
+            citation_signature = (
+                citation.source_id,
+                source_signatures[citation.source_id],
+                citation.locator,
+                citation.quoted_text,
+            )
+
+            existing_citation = citation_signatures.get(
+                citation.citation_id
+            )
+
+            if (
+                existing_citation is not None
+                and existing_citation != citation_signature
+            ):
+                raise ValueError(
+                    f"Conflicting citation details found for citation ID: "
+                    f"{citation.citation_id}"
+                )
+
+            citation_signatures[citation.citation_id] = citation_signature
+
+
+
 def synthesizer_node(state: ResearchState) -> dict:
     """Create a deterministic, evidence-grounded final research report."""
+
     research_question = state["research_question"]
     evidence_records = state.get("evidence", [])
+
+    validate_evidence_integrity(evidence_records)
+
     review_decision = state.get("review_decision")
     task_outcomes = state.get("task_outcomes", [])
 

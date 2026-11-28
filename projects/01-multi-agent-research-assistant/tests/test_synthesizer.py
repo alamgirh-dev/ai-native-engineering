@@ -1,4 +1,9 @@
-from research_assistant.graph.builder import synthesizer_node
+import pytest
+
+from research_assistant.graph.builder import (
+    synthesizer_node,
+    validate_evidence_integrity,
+)
 from research_assistant.schemas.state import (
     Citation,
     EvidenceRecord,
@@ -101,3 +106,70 @@ def test_synthesizer_includes_review_gaps_and_contradictions():
         for limitation in report.limitations
     )
     assert "Limitations and Uncertainty" in report.content
+    
+
+def make_evidence(
+    evidence_id: str,
+    source_id: str = "source_001",
+    citation_id: str = "citation_001",
+    title: str = "LangGraph Documentation",
+    locator: str = "Overview",
+) -> EvidenceRecord:
+    return EvidenceRecord(
+        evidence_id=evidence_id,
+        task_id="task_001",
+        content=f"Evidence content for {evidence_id}.",
+        sources=[
+            SourceMetadata(
+                source_id=source_id,
+                title=title,
+                url="https://docs.langchain.com/oss/python/langgraph/overview",
+            )
+        ],
+        citations=[
+            Citation(
+                citation_id=citation_id,
+                source_id=source_id,
+                locator=locator,
+            )
+        ],
+    )
+
+
+def test_integrity_validator_rejects_duplicate_evidence_ids():
+    records = [
+        make_evidence("evidence_001"),
+        make_evidence("evidence_001"),
+    ]
+
+    with pytest.raises(ValueError, match="Duplicate evidence ID"):
+        validate_evidence_integrity(records)
+
+
+def test_integrity_validator_rejects_conflicting_source_metadata():
+    records = [
+        make_evidence("evidence_001", title="Original Title"),
+        make_evidence("evidence_002", title="Different Title"),
+    ]
+
+    with pytest.raises(ValueError, match="Conflicting source metadata"):
+        validate_evidence_integrity(records)
+
+
+def test_integrity_validator_rejects_conflicting_citation_details():
+    records = [
+        make_evidence("evidence_001", locator="Overview"),
+        make_evidence("evidence_002", locator="Different Section"),
+    ]
+
+    with pytest.raises(ValueError, match="Conflicting citation details"):
+        validate_evidence_integrity(records)
+
+
+def test_integrity_validator_allows_identical_reused_citations():
+    records = [
+        make_evidence("evidence_001"),
+        make_evidence("evidence_002"),
+    ]
+
+    validate_evidence_integrity(records)
