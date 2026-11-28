@@ -8,7 +8,8 @@ version = "0.1.0"
 description = "A multi-agent research assistant built with LangGraph"
 requires-python = ">=3.13,<3.14"
 dependencies = [
-    "pydantic>=2.10,<3"
+    "pydantic>=2.10,<3",
+    "langgraph>=1.0,<2",
 ]
 
 [project.optional-dependencies]
