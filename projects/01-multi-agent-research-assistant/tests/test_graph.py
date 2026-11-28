@@ -69,4 +69,13 @@ def test_research_graph_dispatches_tasks_to_parallel_researchers():
         "task_003",
     }
     assert all(outcome.status == "partial" for outcome in outcomes)
-    assert result["status"] == "researching"
+    
+    assert result["status"] == "reviewing"
+
+    decision = result["review_decision"]
+
+    assert decision.sufficient is False
+    assert decision.needs_more_research is True
+    assert len(decision.gaps) == 3
+    assert len(decision.recommended_next_tasks) == 3
+    assert len(result["review_history"]) == 1
