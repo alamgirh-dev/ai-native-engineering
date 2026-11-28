@@ -31,6 +31,26 @@ class ResearchTask(SchemaModel):
     priority: int = Field(default=1, ge=1, le=5)
 
 
+class ResearchPlan(SchemaModel):
+    """Validated plan produced by the research planner."""
+
+    planning_summary: str
+    tasks: list[ResearchTask]
+
+    @model_validator(mode="after")
+    def validate_tasks(self):
+        if not self.tasks:
+            raise ValueError("A research plan must contain at least one task.")
+
+        task_ids = [task.task_id for task in self.tasks]
+
+        if len(task_ids) != len(set(task_ids)):
+            raise ValueError("Research task IDs must be unique.")
+
+        return self
+
+
+
 # -------------------------------------------------------------------
 # Evidence provenance: source metadata and citations
 # -------------------------------------------------------------------
