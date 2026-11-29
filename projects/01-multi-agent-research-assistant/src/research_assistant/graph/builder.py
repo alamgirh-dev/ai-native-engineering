@@ -5,6 +5,8 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Send
 from pydantic import ValidationError
 
+from research_assistant.agents.analysis import analyze_evidence
+from research_assistant.agents.verification import verify_analysis
 from research_assistant.schemas.state import (
     ErrorRecord,
     FinalReport,
@@ -144,8 +146,10 @@ async def researcher_node(state: ResearcherInput) -> dict:
 
 
 
-def reviewer_node(state: ResearchState) -> dict:
-    """Evaluate researcher outcomes and recommend follow-up tasks."""
+
+async def reviewer_node(state: ResearchState) -> dict:
+    """Combine research outcome review with evidence-based verification."""
+
     tasks = state.get("research_tasks", [])
     outcomes = {
         outcome.task_id: outcome
@@ -159,6 +163,7 @@ def reviewer_node(state: ResearchState) -> dict:
     max_cycles = state.get("max_research_cycles", 2)
     next_cycle = research_cycle + 1
 
+    # Preserve the existing deterministic research outcome checks.
     for task in tasks:
         outcome = outcomes.get(task.task_id)
 
@@ -172,7 +177,9 @@ def reviewer_node(state: ResearchState) -> dict:
         elif outcome.evidence_count == 0:
             gaps.append(f"No evidence was collected for task: {task.task_id}")
         else:
-            gaps.append(f"Task did not complete successfully: {task.task_id}")
+            gaps.append(
+                f"Task did not complete successfully: {task.task_id}"
+            )
 
         if research_cycle < max_cycles:
             recommended_tasks.append(
@@ -188,23 +195,69 @@ def reviewer_node(state: ResearchState) -> dict:
                 )
             )
 
-    sufficient = not gaps
+    # Run the Verification Agent against the Analysis Agent's output.
+    analysis_result = state.get("analysis_result")
+
+    if analysis_result is None:
+        verification_decision = ReviewDecision(
+            sufficient=False,
+            needs_more_research=True,
+            gaps=["Analysis result is missing; verification could not proceed."],
+            contradictions=[],
+            feedback="Verification requires an Analysis Agent result.",
+            recommended_next_tasks=[],
+        )
+    else:
+        verification_decision = await verify_analysis(
+            analysis_result,
+            state.get("evidence", []),
+        )
+
+    # Combine operational gaps and verification findings.
+    combined_gaps = list(
+        dict.fromkeys(gaps + verification_decision.gaps)
+    )
+
+    # Preserve follow-up tasks from both review responsibilities.
+    all_recommended_tasks = (
+        recommended_tasks
+        + verification_decision.recommended_next_tasks
+    )
+
+    unique_tasks = {
+        task.task_id: task
+        for task in all_recommended_tasks
+    }
+
+    combined_recommended_tasks = list(unique_tasks.values())
+
+    sufficient = (
+        not combined_gaps
+        and verification_decision.sufficient
+    )
+
+    needs_more_research = not sufficient
+
+    if sufficient:
+        feedback = "Research outcomes and evidence verification are sufficient."
+    elif research_cycle >= max_cycles:
+        feedback = (
+            "Maximum research cycles reached; unresolved gaps remain. "
+            + verification_decision.feedback
+        )
+    else:
+        feedback = (
+            "Additional research or verification is needed. "
+            + verification_decision.feedback
+        )
 
     decision = ReviewDecision(
         sufficient=sufficient,
-        needs_more_research=not sufficient,
-        gaps=gaps,
-        contradictions=[],
-        feedback=(
-            "Research evidence is sufficient."
-            if sufficient
-            else (
-                "Maximum research cycles reached; unresolved gaps remain."
-                if research_cycle >= max_cycles
-                else "Additional research is needed to address the identified gaps."
-            )
-        ),
-        recommended_next_tasks=recommended_tasks,
+        needs_more_research=needs_more_research,
+        gaps=combined_gaps,
+        contradictions=verification_decision.contradictions,
+        feedback=feedback,
+        recommended_next_tasks=combined_recommended_tasks,
     )
 
     return {
@@ -212,7 +265,6 @@ def reviewer_node(state: ResearchState) -> dict:
         "review_history": [decision],
         "status": "reviewing",
     }
-
 
 
 def route_after_review(state: ResearchState) -> str:
@@ -315,12 +367,23 @@ def validate_evidence_integrity(evidence_records) -> None:
             citation_signatures[citation.citation_id] = citation_signature
 
 
+async def analysis_node(state: ResearchState) -> dict:
+    """Analyze the evidence collected by research workers."""
+
+    result = await analyze_evidence(state.get("evidence", []))
+
+    return {
+        "analysis_result": result,
+    }
+
+
 
 def synthesizer_node(state: ResearchState) -> dict:
     """Create a deterministic, evidence-grounded final research report."""
 
     research_question = state["research_question"]
     evidence_records = state.get("evidence", [])
+    analysis_result = state.get("analysis_result")
 
     validate_evidence_integrity(evidence_records)
 
@@ -333,6 +396,55 @@ def synthesizer_node(state: ResearchState) -> dict:
     report_sections: list[str] = []
     limitations: list[str] = []
 
+    available_evidence_ids = {
+        record.evidence_id for record in evidence_records
+    }
+
+    # Include the Analysis Agent's results after validating evidence references.
+    if analysis_result is not None:
+        report_sections.extend(
+            [
+                "## Analysis Summary",
+                analysis_result.summary,
+                "## Analysis Findings",
+            ]
+        )
+
+        for finding in analysis_result.findings:
+            if not finding.supporting_evidence_ids:
+                raise ValueError(
+                    f"Finding '{finding.finding_id}' has no supporting evidence."
+                )
+
+            unknown_ids = (
+                set(finding.supporting_evidence_ids)
+                - available_evidence_ids
+            )
+
+            if unknown_ids:
+                raise ValueError(
+                    f"Finding '{finding.finding_id}' references "
+                    f"unknown evidence IDs: {sorted(unknown_ids)}"
+                )
+
+            supporting_ids = ", ".join(
+                finding.supporting_evidence_ids
+            )
+
+            report_sections.append(
+                f"### {finding.finding_id}: {finding.statement}\n"
+                f"{finding.explanation}\n"
+                f"Supporting Evidence: {supporting_ids}"
+            )
+
+        limitations.extend(analysis_result.limitations)
+
+        if not analysis_result.findings:
+            report_sections.append(
+                "No structured findings were produced by the Analysis Agent."
+            )
+
+    evidence_ids = []
     seen_evidence_ids: set[str] = set()
 
     for record in evidence_records:
@@ -443,7 +555,10 @@ def synthesizer_node(state: ResearchState) -> dict:
         content_parts.extend(
             [
                 "## Limitations and Uncertainty",
-                *[f"- {limitation}" for limitation in dict.fromkeys(limitations)],
+                *[
+                    f"- {limitation}"
+                    for limitation in dict.fromkeys(limitations)
+                ],
             ]
         )
     else:
@@ -475,6 +590,7 @@ def build_graph():
     builder.add_node("reviewer", reviewer_node)
     builder.add_node("prepare_followup", prepare_followup)
     builder.add_node("synthesizer", synthesizer_node)
+    builder.add_node("analysis", analysis_node)
 
     builder.add_edge(START, "initialize")
     builder.add_edge("initialize", "planner")
@@ -484,7 +600,8 @@ def build_graph():
         dispatch_research_tasks,
     )
 
-    builder.add_edge("researcher", "reviewer")
+    builder.add_edge("researcher", "analysis")
+    builder.add_edge("analysis", "reviewer")
 
     builder.add_conditional_edges(
         "reviewer",

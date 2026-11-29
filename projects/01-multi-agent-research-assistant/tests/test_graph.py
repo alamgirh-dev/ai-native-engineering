@@ -1,7 +1,7 @@
-
 import pytest
 
 from research_assistant.graph.builder import build_graph
+from research_assistant.schemas.state import ReviewDecision
 
 
 @pytest.fixture
@@ -40,6 +40,21 @@ async def test_research_graph_initializes_state():
 async def test_research_graph_dispatches_tasks_to_parallel_researchers(
     monkeypatch,
 ):
+    async def fake_verify_analysis(analysis, evidence):
+        return ReviewDecision(
+            sufficient=True,
+            needs_more_research=False,
+            gaps=[],
+            contradictions=[],
+            feedback="Mock verification for graph testing.",
+            recommended_next_tasks=[],
+        )
+
+    monkeypatch.setattr(
+        "research_assistant.graph.builder.verify_analysis",
+        fake_verify_analysis,
+    )
+
     class FakeTavilySearchClient:
         async def search(
             self,

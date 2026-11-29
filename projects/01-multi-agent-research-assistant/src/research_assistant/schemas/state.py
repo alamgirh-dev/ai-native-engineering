@@ -108,6 +108,41 @@ class EvidenceRecord(SchemaModel):
         return self
 
 
+
+# -------------------------------------------------------------------
+# Evidence analysis
+# -------------------------------------------------------------------
+
+
+class AnalysisFinding(SchemaModel):
+    """A research finding linked to collected evidence."""
+
+    finding_id: str
+    statement: str
+    explanation: str
+    supporting_evidence_ids: list[str] = Field(default_factory=list)
+
+
+class AnalysisResult(SchemaModel):
+    """Structured analysis produced from research evidence."""
+
+    summary: str
+    findings: list[AnalysisFinding] = Field(default_factory=list)
+    limitations: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def validate_findings(self) -> AnalysisResult:
+        if not self.summary.strip():
+            raise ValueError("Analysis summary must not be empty.")
+
+        finding_ids = [finding.finding_id for finding in self.findings]
+
+        if len(finding_ids) != len(set(finding_ids)):
+            raise ValueError("Analysis finding IDs must be unique.")
+
+        return self
+
+
 # -------------------------------------------------------------------
 # Research execution tracking
 # -------------------------------------------------------------------
@@ -197,6 +232,8 @@ class ResearchState(TypedDict, total=False):
     # Parallel research outputs
     evidence: Annotated[list[EvidenceRecord], operator.add]
     task_outcomes: Annotated[list[TaskOutcome], operator.add]
+    # Analysis output
+    analysis_result: AnalysisResult
 
     # Review decisions
     review_decision: ReviewDecision

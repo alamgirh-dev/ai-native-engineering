@@ -5,6 +5,8 @@ from research_assistant.graph.builder import (
     validate_evidence_integrity,
 )
 from research_assistant.schemas.state import (
+    AnalysisFinding,
+    AnalysisResult,
     Citation,
     EvidenceRecord,
     ReviewDecision,
@@ -173,3 +175,60 @@ def test_integrity_validator_allows_identical_reused_citations():
     ]
 
     validate_evidence_integrity(records)
+
+def test_synthesizer_includes_analysis_summary_and_findings():
+    evidence = make_evidence("evidence_001")
+
+    analysis = AnalysisResult(
+        summary="The research indicates that LangGraph supports structured orchestration.",
+        findings=[
+            AnalysisFinding(
+                finding_id="finding_001",
+                statement="LangGraph supports graph-based orchestration.",
+                explanation="The evidence describes its graph-based workflow capabilities.",
+                supporting_evidence_ids=["evidence_001"],
+            )
+        ],
+        limitations=["The evidence does not compare alternative frameworks."],
+    )
+
+    result = synthesizer_node(
+        {
+            "research_question": "How does LangGraph support agent orchestration?",
+            "evidence": [evidence],
+            "analysis_result": analysis,
+        }
+    )
+
+    report = result["final_report"]
+
+    assert analysis.summary in report.content
+    assert "LangGraph supports graph-based orchestration." in report.content
+    assert "finding_001" in report.content
+    assert "evidence_001" in report.content
+    assert "The evidence does not compare alternative frameworks." in report.limitations
+
+
+def test_synthesizer_rejects_unknown_analysis_evidence_ids():
+    evidence = make_evidence("evidence_001")
+
+    analysis = AnalysisResult(
+        summary="Research analysis summary.",
+        findings=[
+            AnalysisFinding(
+                finding_id="finding_001",
+                statement="An unsupported finding.",
+                explanation="This finding references unavailable evidence.",
+                supporting_evidence_ids=["unknown_evidence"],
+            )
+        ],
+    )
+
+    with pytest.raises(ValueError, match="unknown evidence"):
+        synthesizer_node(
+            {
+                "research_question": "Test research question",
+                "evidence": [evidence],
+                "analysis_result": analysis,
+            }
+        )
