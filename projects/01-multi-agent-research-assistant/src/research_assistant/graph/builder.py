@@ -1,10 +1,12 @@
-
 from typing import TypedDict
 
+import httpx
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Send
+from pydantic import ValidationError
 
 from research_assistant.schemas.state import (
+    ErrorRecord,
     FinalReport,
     ResearchPlan,
     ResearchState,
@@ -12,6 +14,8 @@ from research_assistant.schemas.state import (
     ReviewDecision,
     TaskOutcome,
 )
+from research_assistant.tools.retrieval import build_evidence_records
+from research_assistant.tools.tavily import TavilySearchClient
 
 
 class ResearcherInput(TypedDict):
@@ -64,18 +68,80 @@ def dispatch_research_tasks(state: ResearchState) -> list[Send] | str:
     ]
 
 
-def researcher_node(state: ResearcherInput) -> dict:
-    """Execute one research task using a temporary mock implementation."""
+
+async def researcher_node(state: ResearcherInput) -> dict:
+    """Execute a research task using Tavily and create evidence records."""
     task = state["task"]
 
-    outcome = TaskOutcome(
-        task_id=task.task_id,
-        status="partial",
-        evidence_count=0,
-        summary="Mock researcher executed; source retrieval is not implemented yet.",
+    query = (
+        f"{task.topic}. "
+        f"Research focus: {task.instructions}. "
+        f"Expected output: {task.expected_output}"
     )
 
-    return {"task_outcomes": [outcome]}
+    try:
+        client = TavilySearchClient()
+
+        results = await client.search(
+            query=query,
+            max_results=5,
+            search_depth="basic",
+        )
+
+        evidence_records = build_evidence_records(
+            task=task,
+            results=results,
+        )
+
+        evidence_count = len(evidence_records)
+
+        outcome = TaskOutcome(
+            task_id=task.task_id,
+            status="completed" if evidence_count > 0 else "partial",
+            evidence_count=evidence_count,
+            summary=(
+                f"Collected {evidence_count} evidence records "
+                "from Tavily search."
+                if evidence_count > 0
+                else "Tavily search returned no usable evidence."
+            ),
+        )
+
+        return {
+            "evidence": evidence_records,
+            "task_outcomes": [outcome],
+        }
+
+    except (httpx.HTTPError, ValidationError, ValueError) as exc:
+        retryable = isinstance(exc, httpx.TransportError)
+
+        if isinstance(exc, httpx.HTTPStatusError):
+            status_code = exc.response.status_code
+            retryable = (
+                status_code in (408, 425, 429)
+                or status_code >= 500
+            )
+
+        error = ErrorRecord(
+            node="researcher",
+            error_type=type(exc).__name__,
+            message=str(exc)[:500] or "Research execution failed.",
+            retryable=retryable,
+            attempt=1,
+        )
+
+        outcome = TaskOutcome(
+            task_id=task.task_id,
+            status="failed",
+            evidence_count=0,
+            summary="Research failed; an error record was created.",
+        )
+
+        return {
+            "task_outcomes": [outcome],
+            "errors": [error],
+        }
+
 
 
 def reviewer_node(state: ResearchState) -> dict:

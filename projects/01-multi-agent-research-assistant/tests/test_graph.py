@@ -1,11 +1,19 @@
 
+import pytest
+
 from research_assistant.graph.builder import build_graph
 
 
-def test_research_graph_initializes_state():
+@pytest.fixture
+def anyio_backend():
+    return "asyncio"
+
+
+@pytest.mark.anyio
+async def test_research_graph_initializes_state():
     graph = build_graph()
 
-    result = graph.invoke(
+    result = await graph.ainvoke(
         {
             "research_question": "How do multi-agent AI systems work?",
             "session_id": "test_session_001",
@@ -28,8 +36,24 @@ def test_research_graph_initializes_state():
     assert result["final_report"].limitations
 
 
+@pytest.mark.anyio
+async def test_research_graph_dispatches_tasks_to_parallel_researchers(
+    monkeypatch,
+):
+    class FakeTavilySearchClient:
+        async def search(
+            self,
+            query,
+            max_results=5,
+            search_depth="basic",
+        ):
+            return []
 
-def test_research_graph_dispatches_tasks_to_parallel_researchers():
+    monkeypatch.setattr(
+        "research_assistant.graph.builder.TavilySearchClient",
+        FakeTavilySearchClient,
+    )
+
     graph = build_graph()
 
     tasks = [
@@ -56,7 +80,7 @@ def test_research_graph_dispatches_tasks_to_parallel_researchers():
         },
     ]
 
-    result = graph.invoke(
+    result = await graph.ainvoke(
         {
             "research_question": "How do multi-agent AI systems work?",
             "session_id": "parallel_test_001",
@@ -96,4 +120,3 @@ def test_research_graph_dispatches_tasks_to_parallel_researchers():
     assert result["final_report"].used_evidence_ids == []
     assert result["final_report"].limitations
     assert "Limitations and Uncertainty" in result["final_report"].content
-
