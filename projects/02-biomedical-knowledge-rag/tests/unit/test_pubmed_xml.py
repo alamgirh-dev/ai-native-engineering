@@ -147,3 +147,20 @@ def test_parse_article_without_abstract():
 
     with pytest.raises(ValueError, match="does not contain an abstract"):
         parse_pubmed_article_xml(xml)
+
+
+def test_parse_article_date_when_journal_issue_date_is_incomplete() -> None:
+    xml = VALID_PUBMED_XML.replace("<Day>15</Day>", "")
+
+    article_date = """
+                <ArticleDate>
+                    <Year>2025</Year>
+                    <Month>Feb</Month>
+                    <Day>20</Day>
+                </ArticleDate>
+    """
+    xml = xml.replace("</Article>", f"{article_date}</Article>")
+
+    document = parse_pubmed_article_xml(xml)
+
+    assert document.published_date == date(2025, 2, 20)

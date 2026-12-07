@@ -9,6 +9,7 @@ import pytest
 from biomedical_rag.embeddings.ollama import EMBEDDING_DIMENSION
 from biomedical_rag.retrieval.bm25 import BM25Retriever
 from biomedical_rag.retrieval.hybrid import search_hybrid_chunks
+from biomedical_rag.retrieval.reranking import OllamaReranker
 from biomedical_rag.schemas.chunk import DocumentChunk
 from biomedical_rag.schemas.embedded_chunk import EmbeddedChunk
 
@@ -138,6 +139,48 @@ def test_hybrid_search_respects_top_k() -> None:
     results = run_async(scenario())
 
     assert len(results) == 2
+
+
+def test_hybrid_search_uses_reranker_to_reorder_candidates() -> None:
+    requests = []
+    reranker_calls = []
+
+    async def reranker(query, candidates):
+        reranker_calls.append((query, candidates))
+
+        return [
+            (candidate, float(score))
+            for score, candidate in enumerate(reversed(candidates), start=1)
+        ]
+
+    async def scenario():
+        embedded_chunks, bm25_retriever = create_retrieval_data()
+
+        async with create_client(
+            {"embedding": create_embedding(1.0, 0.0)},
+            requests,
+        ) as client:
+            return await search_hybrid_chunks(
+                query="Diabetes",
+                embedded_chunks=embedded_chunks,
+                bm25_retriever=bm25_retriever,
+                client=client,
+                top_k=2,
+                candidate_k=3,
+                reranker=reranker,
+            )
+
+    results = run_async(scenario())
+
+    assert len(reranker_calls) == 1
+    assert reranker_calls[0][0] == "Diabetes"
+    assert len(reranker_calls[0][1]) == 3
+
+    expected_order = [candidate.chunk.chunk_id for candidate in reversed(reranker_calls[0][1])]
+    actual_order = [chunk.chunk.chunk_id for chunk, _ in results]
+
+    assert actual_order == expected_order[:2]
+    assert [score for _, score in results] == [1.0, 2.0]
 
 
 def test_hybrid_search_boosts_chunks_found_by_both_retrievers() -> None:
@@ -280,3 +323,70 @@ def test_hybrid_search_rejects_invalid_parameters(
         run_async(run_scenario())
 
     assert requests == []
+
+
+def test_hybrid_search_integrates_ollama_reranker() -> None:
+    requests = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        payload = json.loads(request.content)
+        requests.append((request.url.path, payload))
+
+        if request.url.path == "/api/embeddings":
+            return httpx.Response(
+                200,
+                json={"embedding": create_embedding(1.0, 0.0)},
+            )
+
+        if request.url.path == "/api/generate":
+            return httpx.Response(
+                200,
+                json={
+                    "response": json.dumps(
+                        {
+                            "rankings": [
+                                {
+                                    "chunk_id": "pubmed:123:chunk:1",
+                                    "relevance_score": 0.95,
+                                },
+                                {
+                                    "chunk_id": "pubmed:123:chunk:0",
+                                    "relevance_score": 0.80,
+                                },
+                                {
+                                    "chunk_id": "pubmed:123:chunk:2",
+                                    "relevance_score": 0.60,
+                                },
+                            ]
+                        }
+                    )
+                },
+            )
+
+        return httpx.Response(404)
+
+    async def scenario():
+        embedded_chunks, bm25_retriever = create_retrieval_data()
+
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            reranker = OllamaReranker(client=client)
+
+            return await search_hybrid_chunks(
+                query="Diabetes treatment",
+                embedded_chunks=embedded_chunks,
+                bm25_retriever=bm25_retriever,
+                client=client,
+                top_k=2,
+                candidate_k=3,
+                reranker=reranker,
+            )
+
+    results = run_async(scenario())
+
+    assert [chunk.chunk.chunk_index for chunk, _ in results] == [1, 0]
+    assert [score for _, score in results] == [0.95, 0.80]
+
+    assert [path for path, _ in requests] == [
+        "/api/embeddings",
+        "/api/generate",
+    ]

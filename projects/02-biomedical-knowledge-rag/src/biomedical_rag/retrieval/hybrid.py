@@ -1,5 +1,6 @@
 """Combine BM25 and vector retrieval using Reciprocal Rank Fusion."""
 
+from collections.abc import Awaitable, Callable
 from datetime import date
 from typing import Any
 
@@ -23,6 +24,13 @@ async def search_hybrid_chunks(
     published_from: date | None = None,
     published_to: date | None = None,
     metadata: dict[str, Any] | None = None,
+    reranker: (
+        Callable[
+            [str, list[EmbeddedChunk]],
+            Awaitable[list[tuple[EmbeddedChunk, float]]],
+        ]
+        | None
+    ) = None,
 ) -> list[tuple[EmbeddedChunk, float]]:
     """Combine filtered BM25 and vector rankings using Reciprocal Rank Fusion."""
 
@@ -87,5 +95,11 @@ async def search_hybrid_chunks(
         key=lambda chunk_id: fused_scores[chunk_id],
         reverse=True,
     )
+
+    candidates = [chunks_by_id[chunk_id] for chunk_id in ranked_ids[:candidate_k]]
+
+    if reranker is not None:
+        reranked_results = await reranker(normalized_query, candidates)
+        return reranked_results[:top_k]
 
     return [(chunks_by_id[chunk_id], fused_scores[chunk_id]) for chunk_id in ranked_ids[:top_k]]

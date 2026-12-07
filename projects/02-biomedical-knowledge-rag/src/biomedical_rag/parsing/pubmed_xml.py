@@ -17,35 +17,37 @@ def _extract_text(element: ET.Element | None) -> str:
 
 
 def _parse_publication_date(article: ET.Element) -> date | None:
-    """Extract a complete publication date when year, month, and day exist."""
+    """Extract a complete publication date from PubDate or ArticleDate."""
+    publication_dates = (
+        article.find(".//JournalIssue/PubDate"),
+        article.find(".//ArticleDate"),
+    )
 
-    pub_date = article.find(".//JournalIssue/PubDate")
+    for pub_date in publication_dates:
+        if pub_date is None:
+            continue
 
-    if pub_date is None:
-        pub_date = article.find(".//ArticleDate")
+        year_text = _extract_text(pub_date.find("Year"))
+        month_text = _extract_text(pub_date.find("Month"))
+        day_text = _extract_text(pub_date.find("Day"))
 
-    if pub_date is None:
-        return None
+        if not (year_text and month_text and day_text):
+            continue
 
-    year_text = _extract_text(pub_date.find("Year"))
-    month_text = _extract_text(pub_date.find("Month"))
-    day_text = _extract_text(pub_date.find("Day"))
-
-    if not (year_text and month_text and day_text):
-        return None
-
-    try:
-        month = int(month_text)
-    except ValueError:
         try:
-            month = datetime.strptime(month_text[:3], "%b").month
+            month = int(month_text)
         except ValueError:
-            return None
+            try:
+                month = datetime.strptime(month_text[:3], "%b").month
+            except ValueError:
+                continue
 
-    try:
-        return date(int(year_text), month, int(day_text))
-    except ValueError:
-        return None
+        try:
+            return date(int(year_text), month, int(day_text))
+        except ValueError:
+            continue
+
+    return None
 
 
 def parse_pubmed_article_xml(xml_content: str) -> BiomedicalDocument:
@@ -103,7 +105,21 @@ def parse_pubmed_article_xml(xml_content: str) -> BiomedicalDocument:
         for element in article.findall(".//PublicationTypeList/PublicationType")
     ]
 
-    metadata = {"publication_types": ", ".join(item for item in publication_types if item)}
+    mesh_headings = [
+        _extract_text(element)
+        for element in article.findall(".//MeshHeadingList/MeshHeading/DescriptorName")
+    ]
+
+    mesh_qualifiers = [
+        _extract_text(element)
+        for element in article.findall(".//MeshHeadingList/MeshHeading/QualifierName")
+    ]
+
+    metadata = {
+        "publication_types": ", ".join(item for item in publication_types if item),
+        "mesh_headings": "; ".join(item for item in mesh_headings if item),
+        "mesh_qualifiers": "; ".join(item for item in mesh_qualifiers if item),
+    }
 
     metadata = {key: value for key, value in metadata.items() if value}
 
