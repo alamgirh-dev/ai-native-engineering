@@ -104,6 +104,47 @@ The evaluation used 6 queries and 145 judged query-document pairs.
 
 ---
 
+### Phase 3 — Multi-Agent RAG / Biomedical Research Assistant
+
+**Status:** Completed
+
+#### Multi-Agent Biomedical Research Assistant
+
+A LangGraph workflow that answers biomedical research questions using retrieved PubMed abstracts. Specialized agents handle query planning, retrieval, evidence analysis, validation, and summarization.
+
+**Tech Stack**
+
+- Python 3.13
+- LangGraph
+- FastAPI
+- PubMed E-utilities
+- Ollama with `qwen3.5:2b-q4_K_M`
+- SQLite checkpoints
+- Pytest
+- Ruff
+
+**Key Features**
+
+- Parallel PubMed search and abstract retrieval
+- Evidence analysis and claim validation
+- Checkpointed runs that can resume after failure
+- FastAPI `/health` and `/research` endpoints
+- Run records with workflow traces
+
+**Testing:** 67 automated tests passed; Ruff, formatting, and compile checks passed.
+
+**Live Run:** Run `20261214_230404` completed all five agents and retrieved four abstracts in 1,830.89 seconds.
+
+**Research limitation:** A completed run verifies end-to-end execution, not scientific accuracy. The generated synthesis and validator showed factual and comparison-group errors; verify claims against cited abstracts. This is not a clinical tool.
+
+**Project Resources**
+
+- [Source Code, Setup & Usage](projects/03-multi-agent-biomedical-research-assistant/README.md)
+- [System Architecture](projects/03-multi-agent-biomedical-research-assistant/ARCHITECTURE.md)
+- [Model Evaluation & Limitations](projects/03-multi-agent-biomedical-research-assistant/PHASE3_MODEL_EVALUATION_AND_LIMITATIONS.md)
+
+---
+
 ## Roadmap
 
 This repository follows a structured 90-day AI-Native Engineering roadmap:
@@ -112,7 +153,7 @@ This repository follows a structured 90-day AI-Native Engineering roadmap:
 |---|---|---|
 | 1 | Agentic AI & Multi-Agent Architecture | Completed |
 | 2 | Advanced RAG / Biomedical RAG | Completed |
-| 3 | Multi-Agent RAG | Planned |
+| 3 | Multi-Agent Biomedical Research Assistant | Completed |
 | 4 | Production AI Engineering & Tool Integration | Planned |
 | 5 | Evaluation, Reliability & Observability | Planned |
 | 6 | Deployment, Portfolio & Job Readiness | Planned |
