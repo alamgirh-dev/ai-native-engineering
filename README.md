@@ -143,6 +143,39 @@ A LangGraph workflow that answers biomedical research questions using retrieved 
 - [System Architecture](projects/03-multi-agent-biomedical-research-assistant/ARCHITECTURE.md)
 - [Model Evaluation & Limitations](projects/03-multi-agent-biomedical-research-assistant/PHASE3_MODEL_EVALUATION_AND_LIMITATIONS.md)
 
+### Phase 4 — Production AI Engineering & Tool Integration
+
+**Status:** Completed
+
+#### Production AI Engineering & Tool Integration
+
+An authenticated research platform with scoped tool access, approval-gated document deletion, audited document operations, and background Crossref research jobs.
+
+**Tech Stack**
+
+- Python 3.13, FastAPI, PostgreSQL, SQLAlchemy, Alembic
+- Redis and ARQ
+- MCP
+- Crossref REST API
+- Local Ollama with `qwen3.5:2b-q4_K_M`
+- Pytest and Ruff
+
+**Key Features**
+
+- JWT authentication, RBAC, and owner-scoped access
+- Secure document upload/download and approval-gated deletion
+- Audited MCP tools and Crossref searches
+- Background research jobs, rate limits, retries, and caching
+- Ollama summarization with token/latency reporting and fallback to raw results
+
+**Verification:** 63 automated tests passed; Ruff, formatting, and `compileall` checks passed. Alembic migration graph has one head: `f62a81b4c039`.
+
+**Local LLM limitation:** The live authenticated job returned five Crossref records, but Ollama did not complete summarization within two 30-second attempts. The fallback preserved the papers and reported `Local summary unavailable.` Token counts were unavailable. The model receives bibliographic metadata only—not abstracts or full text—so verify any summary against the linked papers.
+
+**Project Resources**
+
+- [Source Code & Setup Instructions](projects/04-production-ai-engineering-tool-integration/README.md)
+
 ---
 
 ## Roadmap
