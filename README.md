@@ -143,6 +143,8 @@ A LangGraph workflow that answers biomedical research questions using retrieved 
 - [System Architecture](projects/03-multi-agent-biomedical-research-assistant/ARCHITECTURE.md)
 - [Model Evaluation & Limitations](projects/03-multi-agent-biomedical-research-assistant/PHASE3_MODEL_EVALUATION_AND_LIMITATIONS.md)
 
+---
+
 ### Phase 4 — Production AI Engineering & Tool Integration
 
 **Status:** Completed
@@ -178,6 +180,61 @@ An authenticated research platform with scoped tool access, approval-gated docum
 
 ---
 
+### Phase 5 — Evaluation, Reliability & Observability
+
+**Status:** Completed
+
+#### AI Evaluation, Reliability & Observability
+
+A standalone evaluation and observability project for measuring RAG answer quality, citation correctness, agent task execution, security scenarios, inference performance, and prompt/model regression.
+
+The project also generates an integrated HTML dashboard from evaluation reports, structured logs, and trace records.
+
+**Tech Stack**
+
+- Python
+- Ragas
+- Ollama
+- `granite3.3:2b`
+- `nomic-embed-text:v1.5`
+- OpenTelemetry
+- Pytest
+- Ruff
+
+**Key Features**
+
+- RAG and answer evaluation using Faithfulness, Answer Relevancy, Context Precision, and Context Recall
+- Separate citation identifier correctness, precision, recall, and F1 measurements
+- Agent evaluation covering task success, tool-call accuracy, and workflow completion
+- Security evaluation covering prompt injection, data leakage, and permission boundaries
+- Inference performance measurement, including latency, token usage, and failures
+- Structured JSONL logging and local OpenTelemetry tracing
+- Baseline and candidate prompt/model evaluation report comparison
+- HTML Evaluation & Observability Dashboard with six independent sections
+
+**Performance and Evaluation**
+
+The evaluation workflow records generation and embedding request statistics, latency, token usage, and failures. Monetary inference cost remains `not_measured` because no local cost rate is configured.
+
+**Verification:** 204 automated tests passed. Ruff checks, formatting verification, and Python compilation checks passed.
+
+**Evaluation limitations:**
+
+- Agent and security evaluations use synthetic recorded scenarios; they do not represent live production agent execution or penetration testing.
+- Citation identifier matching does not independently establish semantic evidence support.
+- Model-based evaluation scores do not prove scientific correctness.
+- Prompt/model regression comparisons are descriptive because no automated pass/fail threshold is configured.
+- Monetary inference cost remains unmeasured without a configured local rate.
+- Evaluation scores may vary between model-based runs.
+
+**Project Resources**
+
+- [Source Code & Setup Instructions](projects/05-evaluation-reliability-observability/README.md)
+- [System Architecture](projects/05-evaluation-reliability-observability/ARCHITECTURE.md)
+- [Evaluation & Observability Dashboard](projects/05-evaluation-reliability-observability/reports/evaluation_dashboard.html)
+
+---
+
 ## Roadmap
 
 This repository follows a structured 90-day AI-Native Engineering roadmap:
@@ -188,7 +245,7 @@ This repository follows a structured 90-day AI-Native Engineering roadmap:
 | 2 | Advanced RAG / Biomedical RAG | Completed |
 | 3 | Multi-Agent Biomedical Research Assistant | Completed |
 | 4 | Production AI Engineering & Tool Integration | Completed |
-| 5 | Evaluation, Reliability & Observability | Planned |
+| 5 | Evaluation, Reliability & Observability | Completed |
 | 6 | Deployment, Portfolio & Job Readiness | Planned |
 
 Each phase is intended to produce practical software, tests, documentation, evaluation evidence, and a clear Git history.
