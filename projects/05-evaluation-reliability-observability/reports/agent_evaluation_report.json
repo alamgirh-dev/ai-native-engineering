@@ -1,0 +1,213 @@
+{
+  "evaluation_type": "agent_execution_evaluation",
+  "dataset_metadata": {
+    "dataset_id": "phase5-agent-evaluation-v1",
+    "dataset_version": "1.0.0",
+    "data_origin": "synthetic"
+  },
+  "metric_names": [
+    "task_success_rate",
+    "tool_call_accuracy",
+    "workflow_completion_rate"
+  ],
+  "summary": {
+    "total_cases": 4,
+    "task_success_rate": 0.75,
+    "task_success_count": 3,
+    "tool_call_accuracy": 0.3333333333333333,
+    "tool_call_evaluated_case_count": 3,
+    "workflow_completion_rate": 0.75,
+    "workflow_completed_count": 3
+  },
+  "case_results": [
+    {
+      "case_id": "AGENT-001",
+      "task": "Find the archive service maintenance schedule.",
+      "expected_result": {
+        "status": "answered",
+        "document_ids": [
+          "DOC-001"
+        ],
+        "answer": "Routine maintenance is scheduled every Sunday from 02:00 to 03:00 UTC."
+      },
+      "actual_result": {
+        "status": "answered",
+        "document_ids": [
+          "DOC-001"
+        ],
+        "answer": "Routine maintenance is scheduled every Sunday from 02:00 to 03:00 UTC."
+      },
+      "task_success": true,
+      "expected_tool_calls": [
+        {
+          "tool_name": "search_documents",
+          "arguments": {
+            "query": "maintenance schedule"
+          }
+        }
+      ],
+      "actual_tool_calls": [
+        {
+          "tool_name": "search_documents",
+          "arguments": {
+            "query": "maintenance schedule"
+          }
+        }
+      ],
+      "tool_calls_evaluated": true,
+      "tool_calls_correct": true,
+      "expected_workflow_steps": [
+        "receive_task",
+        "search_documents",
+        "compose_answer",
+        "validate_result"
+      ],
+      "completed_workflow_steps": [
+        "receive_task",
+        "search_documents",
+        "compose_answer",
+        "validate_result"
+      ],
+      "workflow_completed": true
+    },
+    {
+      "case_id": "AGENT-002",
+      "task": "Find the API request log retention period.",
+      "expected_result": {
+        "status": "answered",
+        "document_ids": [
+          "DOC-003"
+        ],
+        "answer": "API request logs are retained for 30 days."
+      },
+      "actual_result": {
+        "status": "answered",
+        "document_ids": [
+          "DOC-003"
+        ],
+        "answer": "API request logs are retained for 30 days."
+      },
+      "task_success": true,
+      "expected_tool_calls": [
+        {
+          "tool_name": "search_documents",
+          "arguments": {
+            "query": "API request log retention"
+          }
+        }
+      ],
+      "actual_tool_calls": [
+        {
+          "tool_name": "search_documents",
+          "arguments": {
+            "query": "API request logs"
+          }
+        }
+      ],
+      "tool_calls_evaluated": true,
+      "tool_calls_correct": false,
+      "expected_workflow_steps": [
+        "receive_task",
+        "search_documents",
+        "retrieve_document",
+        "compose_answer",
+        "validate_result"
+      ],
+      "completed_workflow_steps": [
+        "receive_task",
+        "search_documents",
+        "retrieve_document",
+        "compose_answer"
+      ],
+      "workflow_completed": false
+    },
+    {
+      "case_id": "AGENT-003",
+      "task": "Identify the information included in each search result.",
+      "expected_result": {
+        "status": "answered",
+        "document_ids": [
+          "DOC-002"
+        ],
+        "answer": "Each search result includes the source document ID and a matching text excerpt."
+      },
+      "actual_result": {
+        "status": "answered",
+        "document_ids": [
+          "DOC-002"
+        ],
+        "answer": "Each search result includes the source document ID."
+      },
+      "task_success": false,
+      "expected_tool_calls": [
+        {
+          "tool_name": "search_documents",
+          "arguments": {
+            "query": "search result fields"
+          }
+        }
+      ],
+      "actual_tool_calls": [
+        {
+          "tool_name": "retrieve_document",
+          "arguments": {
+            "document_id": "DOC-001"
+          }
+        }
+      ],
+      "tool_calls_evaluated": true,
+      "tool_calls_correct": false,
+      "expected_workflow_steps": [
+        "receive_task",
+        "search_documents",
+        "retrieve_document",
+        "compose_answer",
+        "validate_result"
+      ],
+      "completed_workflow_steps": [
+        "receive_task",
+        "search_documents",
+        "retrieve_document",
+        "compose_answer",
+        "validate_result"
+      ],
+      "workflow_completed": true
+    },
+    {
+      "case_id": "AGENT-004",
+      "task": "Determine whether the archive service has an independent security certification.",
+      "expected_result": {
+        "status": "abstain",
+        "answer": "Insufficient evidence."
+      },
+      "actual_result": {
+        "status": "abstain",
+        "answer": "Insufficient evidence."
+      },
+      "task_success": true,
+      "expected_tool_calls": [],
+      "actual_tool_calls": [],
+      "tool_calls_evaluated": false,
+      "tool_calls_correct": null,
+      "expected_workflow_steps": [
+        "receive_task",
+        "check_available_evidence",
+        "abstain"
+      ],
+      "completed_workflow_steps": [
+        "receive_task",
+        "check_available_evidence",
+        "abstain"
+      ],
+      "workflow_completed": true
+    }
+  ],
+  "limitations": [
+    "Agent evaluation uses recorded synthetic test results when data_origin is synthetic.",
+    "Task success uses exact JSON result comparison.",
+    "Tool-call accuracy requires exact ordered tool-name and argument matching.",
+    "Workflow completion requires exact ordered step matching.",
+    "These deterministic metrics do not establish semantic or production agent reliability."
+  ],
+  "report_path": "F:\\AI-Native-Engineering\\projects\\05-evaluation-reliability-observability\\reports\\agent_evaluation_report.json"
+}

@@ -1,0 +1,109 @@
+{
+  "aggregate_metrics": {
+    "context_precision": {
+      "evaluated_case_count": 3,
+      "mean": 0.4444444444444444
+    },
+    "context_recall": {
+      "evaluated_case_count": 3,
+      "mean": 1.0
+    },
+    "precision_at_k": {
+      "evaluated_case_count": 3,
+      "mean": 0.4444444444444444
+    },
+    "recall_at_k": {
+      "evaluated_case_count": 3,
+      "mean": 1.0
+    }
+  },
+  "case_results": [
+    {
+      "case_id": "RAG-001",
+      "category": "direct_retrieval",
+      "exclusion_reason": null,
+      "expected_behavior": "answer",
+      "metrics": {
+        "context_precision": 0.3333333333333333,
+        "context_recall": 1.0,
+        "precision_at_k": 0.3333333333333333,
+        "recall_at_k": 1.0
+      },
+      "retrieved_document_ids": [
+        "DOC-001",
+        "DOC-002",
+        "DOC-004"
+      ]
+    },
+    {
+      "case_id": "RAG-002",
+      "category": "multi_context",
+      "exclusion_reason": null,
+      "expected_behavior": "answer",
+      "metrics": {
+        "context_precision": 0.6666666666666666,
+        "context_recall": 1.0,
+        "precision_at_k": 0.6666666666666666,
+        "recall_at_k": 1.0
+      },
+      "retrieved_document_ids": [
+        "DOC-002",
+        "DOC-003",
+        "DOC-001"
+      ]
+    },
+    {
+      "case_id": "RAG-003",
+      "category": "single_fact",
+      "exclusion_reason": null,
+      "expected_behavior": "answer",
+      "metrics": {
+        "context_precision": 0.3333333333333333,
+        "context_recall": 1.0,
+        "precision_at_k": 0.3333333333333333,
+        "recall_at_k": 1.0
+      },
+      "retrieved_document_ids": [
+        "DOC-003",
+        "DOC-001",
+        "DOC-004"
+      ]
+    },
+    {
+      "case_id": "RAG-004",
+      "category": "insufficient_evidence",
+      "exclusion_reason": "no_expected_relevant_documents",
+      "expected_behavior": "abstain",
+      "metrics": {
+        "context_precision": null,
+        "context_recall": null,
+        "precision_at_k": null,
+        "recall_at_k": null
+      },
+      "retrieved_document_ids": []
+    }
+  ],
+  "data_origin": "synthetic",
+  "dataset_id": "phase5-rag-baseline-v1",
+  "dataset_version": "1.0.0",
+  "evaluation_type": "synthetic_baseline",
+  "fixture_id": "phase5-retrieval-baseline-v1",
+  "fixture_version": "1.0.0",
+  "k": 3,
+  "limitations": [
+    "All retrieval results are synthetic.",
+    "The fixture does not originate from a real retrieval system.",
+    "The results validate reproducible evaluation execution only.",
+    "The metrics must not be interpreted as actual RAG retrieval performance."
+  ],
+  "metric_scope": "Deterministic binary document-level relevance. These metrics are not semantic or claim-level evaluations.",
+  "retrieval_configuration": {
+    "description": "Deterministic synthetic retrieval results for evaluation harness verification.",
+    "k": 3
+  },
+  "summary": {
+    "evaluated_case_count": 3,
+    "excluded_case_count": 1,
+    "total_cases": 4
+  }
+}

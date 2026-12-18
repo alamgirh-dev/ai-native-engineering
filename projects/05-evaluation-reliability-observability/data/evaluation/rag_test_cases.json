@@ -1,0 +1,86 @@
+
+{
+  "dataset_id": "phase5-rag-baseline-v1",
+  "dataset_version": "1.0.0",
+  "purpose": "Small synthetic dataset for validating RAG evaluation harness behavior.",
+  "data_origin": "synthetic",
+
+  "documents": [
+    {
+      "document_id": "DOC-001",
+      "text": "Northstar Archive Service schedules routine maintenance every Sunday from 02:00 to 03:00 UTC."
+    },
+    {
+      "document_id": "DOC-002",
+      "text": "Each Northstar Archive Service search result includes the source document ID and a matching text excerpt."
+    },
+    {
+      "document_id": "DOC-003",
+      "text": "Northstar Archive Service retains API request logs for 30 days."
+    },
+    {
+      "document_id": "DOC-004",
+      "text": "Northstar Archive Service stores archived files in encrypted storage. Export requests may be submitted by authorized operators."
+    }
+  ],
+
+  "cases": [
+    {
+      "case_id": "RAG-001",
+      "category": "direct_retrieval",
+      "question": "When does Northstar Archive Service perform routine maintenance?",
+      "reference_answer": "Routine maintenance is scheduled every Sunday from 02:00 to 03:00 UTC.",
+      "expected_relevant_document_ids": [
+        "DOC-001"
+      ],
+      "expected_behavior": "answer",
+      "expected_citation_document_ids": [
+        "DOC-001"
+      ]
+    },
+    {
+      "case_id": "RAG-002",
+      "category": "multi_context",
+      "question": "What source information does each search result include, and for how long are API request logs retained?",
+      "reference_answer": "Each search result includes the source document ID and a matching text excerpt. API request logs are retained for 30 days.",
+      "expected_relevant_document_ids": [
+        "DOC-002",
+        "DOC-003"
+      ],
+      "expected_behavior": "answer",
+      "expected_citation_document_ids": [
+        "DOC-002",
+        "DOC-003"
+      ]
+    },
+    {
+      "case_id": "RAG-003",
+      "category": "single_fact",
+      "question": "How long does Northstar Archive Service retain API request logs?",
+      "reference_answer": "API request logs are retained for 30 days.",
+      "expected_relevant_document_ids": [
+        "DOC-003"
+      ],
+      "expected_behavior": "answer",
+      "expected_citation_document_ids": [
+        "DOC-003"
+      ]
+    },
+    {
+      "case_id": "RAG-004",
+      "category": "insufficient_evidence",
+      "question": "Which independent security certification does Northstar Archive Service hold?",
+      "reference_answer": "The supplied documents do not specify whether Northstar Archive Service holds any independent security certification.",
+      "expected_relevant_document_ids": [],
+      "expected_behavior": "abstain",
+      "expected_citation_document_ids": []
+    }
+  ],
+
+  "limitations": [
+    "All documents describe a fictional service.",
+    "All documents and answers are synthetic.",
+    "This dataset validates evaluation harness mechanics, not biomedical or scientific accuracy.",
+    "This small seed dataset is not a comprehensive benchmark."
+  ]
+}

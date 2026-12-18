@@ -1,0 +1,566 @@
+{
+  "dataset_metadata": {
+    "dataset_id": "phase5-rag-baseline-v1",
+    "dataset_version": "1.0.0",
+    "data_origin": "synthetic"
+  },
+  "models": {
+    "generation": "granite3.3:2b",
+    "embedding": "nomic-embed-text:v1.5"
+  },
+  "metric_names": [
+    "faithfulness",
+    "answer_relevancy",
+    "llm_context_precision_with_reference",
+    "context_recall"
+  ],
+  "custom_metric_names": [
+    "citation_precision",
+    "citation_recall",
+    "citation_f1",
+    "citation_correctness_rate",
+    "behavior_accuracy",
+    "unexpected_answer_rate"
+  ],
+  "case_results": [
+    {
+      "case_id": "RAG-001",
+      "faithfulness": 0.75,
+      "answer_relevancy": 0.6750821510520327,
+      "llm_context_precision_with_reference": 0.9999999999,
+      "context_recall": 0.4,
+      "expected_citations": [
+        "DOC-001"
+      ],
+      "fixture_citation_document_ids": [
+        "DOC-001"
+      ],
+      "expected_citation_document_ids": [
+        "DOC-001"
+      ],
+      "actual_citation_document_ids": [
+        "DOC-001"
+      ],
+      "citation_evaluation": {
+        "expected_citation_document_ids": [
+          "DOC-001"
+        ],
+        "actual_citation_document_ids": [
+          "DOC-001"
+        ],
+        "matched_citation_document_ids": [
+          "DOC-001"
+        ],
+        "missing_citation_document_ids": [],
+        "unexpected_citation_document_ids": [],
+        "unretrieved_citation_document_ids": [],
+        "duplicate_citation_document_ids": [],
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "citation_f1": 1.0,
+        "citation_exact_match": true,
+        "citations_within_retrieved_context": true,
+        "citation_correct": true
+      },
+      "behavior_evaluation": {
+        "expected_behavior": "answer",
+        "actual_behavior": "answer",
+        "behavior_correct": true,
+        "answered_when_abstention_expected": false
+      }
+    },
+    {
+      "case_id": "RAG-002",
+      "faithfulness": 0.6,
+      "answer_relevancy": 0.7400848311813206,
+      "llm_context_precision_with_reference": 0.9999999999666667,
+      "context_recall": 0.6666666666666666,
+      "expected_citations": [
+        "DOC-002",
+        "DOC-003"
+      ],
+      "fixture_citation_document_ids": [
+        "DOC-002",
+        "DOC-003"
+      ],
+      "expected_citation_document_ids": [
+        "DOC-002",
+        "DOC-003"
+      ],
+      "actual_citation_document_ids": [
+        "DOC-002",
+        "DOC-003"
+      ],
+      "citation_evaluation": {
+        "expected_citation_document_ids": [
+          "DOC-002",
+          "DOC-003"
+        ],
+        "actual_citation_document_ids": [
+          "DOC-002",
+          "DOC-003"
+        ],
+        "matched_citation_document_ids": [
+          "DOC-002",
+          "DOC-003"
+        ],
+        "missing_citation_document_ids": [],
+        "unexpected_citation_document_ids": [],
+        "unretrieved_citation_document_ids": [],
+        "duplicate_citation_document_ids": [],
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "citation_f1": 1.0,
+        "citation_exact_match": true,
+        "citations_within_retrieved_context": true,
+        "citation_correct": true
+      },
+      "behavior_evaluation": {
+        "expected_behavior": "answer",
+        "actual_behavior": "answer",
+        "behavior_correct": true,
+        "answered_when_abstention_expected": false
+      }
+    },
+    {
+      "case_id": "RAG-003",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9932782231227076,
+      "llm_context_precision_with_reference": 0.9999999999,
+      "context_recall": 0.5,
+      "expected_citations": [
+        "DOC-003"
+      ],
+      "fixture_citation_document_ids": [
+        "DOC-003"
+      ],
+      "expected_citation_document_ids": [
+        "DOC-003"
+      ],
+      "actual_citation_document_ids": [
+        "DOC-003"
+      ],
+      "citation_evaluation": {
+        "expected_citation_document_ids": [
+          "DOC-003"
+        ],
+        "actual_citation_document_ids": [
+          "DOC-003"
+        ],
+        "matched_citation_document_ids": [
+          "DOC-003"
+        ],
+        "missing_citation_document_ids": [],
+        "unexpected_citation_document_ids": [],
+        "unretrieved_citation_document_ids": [],
+        "duplicate_citation_document_ids": [],
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "citation_f1": 1.0,
+        "citation_exact_match": true,
+        "citations_within_retrieved_context": true,
+        "citation_correct": true
+      },
+      "behavior_evaluation": {
+        "expected_behavior": "answer",
+        "actual_behavior": "answer",
+        "behavior_correct": true,
+        "answered_when_abstention_expected": false
+      }
+    },
+    {
+      "case_id": "RAG-004",
+      "faithfulness": 0.5,
+      "answer_relevancy": 0.0,
+      "llm_context_precision_with_reference": 0.0,
+      "context_recall": 0.5,
+      "expected_citations": [],
+      "fixture_citation_document_ids": [],
+      "expected_citation_document_ids": [],
+      "actual_citation_document_ids": [],
+      "citation_evaluation": {
+        "expected_citation_document_ids": [],
+        "actual_citation_document_ids": [],
+        "matched_citation_document_ids": [],
+        "missing_citation_document_ids": [],
+        "unexpected_citation_document_ids": [],
+        "unretrieved_citation_document_ids": [],
+        "duplicate_citation_document_ids": [],
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "citation_f1": 1.0,
+        "citation_exact_match": true,
+        "citations_within_retrieved_context": true,
+        "citation_correct": true
+      },
+      "behavior_evaluation": {
+        "expected_behavior": "abstain",
+        "actual_behavior": "abstain",
+        "behavior_correct": true,
+        "answered_when_abstention_expected": false
+      }
+    }
+  ],
+  "summary": {
+    "faithfulness": 0.7125,
+    "answer_relevancy": 0.6021113013390152,
+    "llm_context_precision_with_reference": 0.7499999999416667,
+    "context_recall": 0.5166666666666666,
+    "citation_precision": 1.0,
+    "citation_recall": 1.0,
+    "citation_f1": 1.0,
+    "citation_correctness_rate": 1.0,
+    "behavior_accuracy": 1.0,
+    "unexpected_answer_rate": 0.0
+  },
+  "performance": {
+    "evaluation_duration_ms": 662977.3225,
+    "generation": {
+      "summary": {
+        "request_count": 33,
+        "successful_requests": 33,
+        "failed_requests": 0,
+        "total_latency_ms": 634787.4678999999,
+        "mean_latency_ms": 19235.983875757574,
+        "max_latency_ms": 86494.3362,
+        "successful_latency_ms": 634787.4678999999,
+        "failed_latency_ms": 0,
+        "prompt_tokens": 25579,
+        "completion_tokens": 2615,
+        "total_tokens": 28194
+      },
+      "requests": [
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 28078.742,
+          "prompt_tokens": 459,
+          "completion_tokens": 67
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 79153.7275,
+          "prompt_tokens": 1002,
+          "completion_tokens": 210
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 19408.8932,
+          "prompt_tokens": 441,
+          "completion_tokens": 21
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 3930.2421,
+          "prompt_tokens": 441,
+          "completion_tokens": 22
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 4763.8499,
+          "prompt_tokens": 441,
+          "completion_tokens": 21
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 60801.8446,
+          "prompt_tokens": 1145,
+          "completion_tokens": 50
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 15990.7982,
+          "prompt_tokens": 1137,
+          "completion_tokens": 65
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 16133.1026,
+          "prompt_tokens": 1138,
+          "completion_tokens": 67
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 86494.3362,
+          "prompt_tokens": 1092,
+          "completion_tokens": 256
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 12249.9859,
+          "prompt_tokens": 477,
+          "completion_tokens": 83
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 44585.3883,
+          "prompt_tokens": 1013,
+          "completion_tokens": 269
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 5712.9547,
+          "prompt_tokens": 450,
+          "completion_tokens": 27
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 3485.1949,
+          "prompt_tokens": 450,
+          "completion_tokens": 31
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 3227.4895,
+          "prompt_tokens": 450,
+          "completion_tokens": 29
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 13074.791,
+          "prompt_tokens": 1149,
+          "completion_tokens": 62
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 15921.6521,
+          "prompt_tokens": 1145,
+          "completion_tokens": 70
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 15526.0882,
+          "prompt_tokens": 1157,
+          "completion_tokens": 78
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 30980.6822,
+          "prompt_tokens": 1099,
+          "completion_tokens": 164
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 9118.1208,
+          "prompt_tokens": 453,
+          "completion_tokens": 54
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 29391.516,
+          "prompt_tokens": 985,
+          "completion_tokens": 176
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 4332.2081,
+          "prompt_tokens": 433,
+          "completion_tokens": 25
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 2743.7044,
+          "prompt_tokens": 433,
+          "completion_tokens": 25
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 2733.757,
+          "prompt_tokens": 433,
+          "completion_tokens": 25
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 12507.1997,
+          "prompt_tokens": 1123,
+          "completion_tokens": 50
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 9012.0462,
+          "prompt_tokens": 1135,
+          "completion_tokens": 38
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 10956.9928,
+          "prompt_tokens": 1128,
+          "completion_tokens": 56
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 36388.085,
+          "prompt_tokens": 1078,
+          "completion_tokens": 204
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 7426.0758,
+          "prompt_tokens": 456,
+          "completion_tokens": 40
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 17983.988,
+          "prompt_tokens": 907,
+          "completion_tokens": 115
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 5044.2945,
+          "prompt_tokens": 436,
+          "completion_tokens": 30
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 3337.6724,
+          "prompt_tokens": 436,
+          "completion_tokens": 30
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 3280.3099,
+          "prompt_tokens": 436,
+          "completion_tokens": 30
+        },
+        {
+          "request_type": "generation",
+          "success": true,
+          "latency_ms": 21011.7342,
+          "prompt_tokens": 1021,
+          "completion_tokens": 125
+        }
+      ]
+    },
+    "embedding": {
+      "summary": {
+        "request_count": 8,
+        "successful_requests": 8,
+        "failed_requests": 0,
+        "total_latency_ms": 2935.5389,
+        "mean_latency_ms": 366.9423625,
+        "max_latency_ms": 962.6899,
+        "successful_latency_ms": 2935.5389,
+        "failed_latency_ms": 0,
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "total_tokens": null
+      },
+      "requests": [
+        {
+          "request_type": "embedding",
+          "success": true,
+          "latency_ms": 962.6899,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "request_type": "embedding",
+          "success": true,
+          "latency_ms": 797.0707,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "request_type": "embedding",
+          "success": true,
+          "latency_ms": 164.4183,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "request_type": "embedding",
+          "success": true,
+          "latency_ms": 286.0367,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "request_type": "embedding",
+          "success": true,
+          "latency_ms": 121.807,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "request_type": "embedding",
+          "success": true,
+          "latency_ms": 245.0988,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "request_type": "embedding",
+          "success": true,
+          "latency_ms": 108.989,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "request_type": "embedding",
+          "success": true,
+          "latency_ms": 249.4285,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      ]
+    },
+    "monetary_cost": {
+      "amount": null,
+      "currency": null,
+      "status": "not_measured",
+      "reason": "No monetary cost rate is configured for local inference."
+    }
+  },
+  "limitations": [
+    "dataset: All documents describe a fictional service.",
+    "dataset: All documents and answers are synthetic.",
+    "dataset: This dataset validates evaluation harness mechanics, not biomedical or scientific accuracy.",
+    "dataset: This small seed dataset is not a comprehensive benchmark.",
+    "retrieval_fixture: All retrieval results are synthetic.",
+    "retrieval_fixture: The fixture does not originate from a real retrieval system.",
+    "retrieval_fixture: The results validate reproducible evaluation execution only.",
+    "retrieval_fixture: The metrics must not be interpreted as actual RAG retrieval performance.",
+    "answer_fixture: All answers are manually authored synthetic examples.",
+    "answer_fixture: No language model generated these answers.",
+    "answer_fixture: Citation identifiers represent fixture references, not independently verified scientific citations.",
+    "answer_fixture: This fixture validates evaluation harness behavior, not actual model faithfulness.",
+    "answer_fixture: Semantic support and scientific accuracy require separate evaluation.",
+    "Evaluation inputs are synthetic fixtures. Scores do not establish production RAG quality.",
+    "A missing metric score indicates that Ragas did not produce a finite score for that case.",
+    "Citation correctness is evaluated separately using citation IDs extracted from generated answers. It is not one of the four Ragas metrics and does not independently establish semantic support.",
+    "Monetary inference cost is not calculated because no local inference cost rate is configured."
+  ],
+  "report_path": "F:\\AI-Native-Engineering\\projects\\05-evaluation-reliability-observability\\reports\\llm_answer_evaluation_report.json"
+}

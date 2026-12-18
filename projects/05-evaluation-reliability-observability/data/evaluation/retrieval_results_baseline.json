@@ -1,0 +1,35 @@
+{
+  "fixture_id": "phase5-retrieval-baseline-v1",
+  "fixture_version": "1.0.0",
+  "dataset_id": "phase5-rag-baseline-v1",
+  "dataset_version": "1.0.0",
+  "data_origin": "synthetic",
+  "retrieval_configuration": {
+    "k": 3,
+    "description": "Deterministic synthetic retrieval results for evaluation harness verification."
+  },
+  "retrieval_results_by_case": {
+    "RAG-001": [
+      "DOC-001",
+      "DOC-002",
+      "DOC-004"
+    ],
+    "RAG-002": [
+      "DOC-002",
+      "DOC-003",
+      "DOC-001"
+    ],
+    "RAG-003": [
+      "DOC-003",
+      "DOC-001",
+      "DOC-004"
+    ],
+    "RAG-004": []
+  },
+  "limitations": [
+    "All retrieval results are synthetic.",
+    "The fixture does not originate from a real retrieval system.",
+    "The results validate reproducible evaluation execution only.",
+    "The metrics must not be interpreted as actual RAG retrieval performance."
+  ]
+}

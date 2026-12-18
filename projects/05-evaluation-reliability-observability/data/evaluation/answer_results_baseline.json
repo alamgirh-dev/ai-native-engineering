@@ -1,0 +1,44 @@
+{
+  "fixture_id": "phase5-answer-baseline-v1",
+  "fixture_version": "1.0.0",
+  "dataset_id": "phase5-rag-baseline-v1",
+  "dataset_version": "1.0.0",
+  "data_origin": "synthetic",
+  "answer_origin": "manually_authored_synthetic",
+  "answer_results_by_case": {
+    "RAG-001": {
+      "generated_answer": "Routine maintenance is scheduled every Sunday from 02:00 to 03:00 UTC [DOC-001].",
+      "citation_document_ids": [
+        "DOC-001"
+      ],
+      "answer_behavior": "answer"
+    },
+    "RAG-002": {
+      "generated_answer": "Each search result includes the source document ID and a matching text excerpt [DOC-002]. API request logs are retained for 30 days [DOC-003].",
+      "citation_document_ids": [
+        "DOC-002",
+        "DOC-003"
+      ],
+      "answer_behavior": "answer"
+    },
+    "RAG-003": {
+      "generated_answer": "Northstar Archive Service retains API request logs for 30 days [DOC-003].",
+      "citation_document_ids": [
+        "DOC-003"
+      ],
+      "answer_behavior": "answer"
+    },
+    "RAG-004": {
+      "generated_answer": "The supplied documents do not contain information about an independent security certification. I cannot determine whether Northstar Archive Service holds one.",
+      "citation_document_ids": [],
+      "answer_behavior": "abstain"
+    }
+  },
+  "limitations": [
+    "All answers are manually authored synthetic examples.",
+    "No language model generated these answers.",
+    "Citation identifiers represent fixture references, not independently verified scientific citations.",
+    "This fixture validates evaluation harness behavior, not actual model faithfulness.",
+    "Semantic support and scientific accuracy require separate evaluation."
+  ]
+}
