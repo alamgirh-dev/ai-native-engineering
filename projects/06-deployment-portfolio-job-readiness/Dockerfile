@@ -1,4 +1,3 @@
-
 FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -9,6 +8,7 @@ WORKDIR /app
 RUN python -m pip install --no-cache-dir \
     fastapi==0.168.3 \
     langgraph==1.3.5 \
+    "psycopg[binary]==3.3.10" \
     uvicorn==0.58.0
 
 COPY backend/ ./backend/

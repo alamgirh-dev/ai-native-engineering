@@ -39,7 +39,6 @@ def test_query_plan_endpoint(monkeypatch) -> None:
 
     assert response.status_code == 200
     assert response.json() == {"query_plan": expected_plan}
-
     assert captured["question"] == (
         "What is the association between sleep and diabetes?"
     )
@@ -74,7 +73,6 @@ def test_evidence_analysis_endpoint(monkeypatch) -> None:
 
     assert response.status_code == 200
     assert response.json() == {"analysis": expected_analysis}
-
     assert captured == {
         "research_question": "What does the study report?",
         "retrieved_evidence": "Study A reports an association.",
@@ -115,7 +113,6 @@ def test_evidence_validation_endpoint(monkeypatch) -> None:
 
     assert response.status_code == 200
     assert response.json() == {"validation_report": expected_report}
-
     assert captured == {
         "research_question": "What does the study report?",
         "retrieved_evidence": "Study A reports an association.",
@@ -131,3 +128,41 @@ def test_query_plan_endpoint_rejects_blank_question() -> None:
         )
 
     assert response.status_code == 422
+
+
+def test_evidence_workflow_endpoint(monkeypatch) -> None:
+    expected = {
+        "generated_analysis": "Study A reports an association.",
+        "validation_report": "Supported.",
+    }
+
+    captured: dict[str, str] = {}
+
+    def fake_workflow(
+        research_question: str,
+        retrieved_evidence: str,
+    ) -> dict[str, str]:
+        captured["research_question"] = research_question
+        captured["retrieved_evidence"] = retrieved_evidence
+        return expected
+
+    monkeypatch.setattr(
+        "backend.main.run_evidence_workflow",
+        fake_workflow,
+    )
+
+    with TestClient(app) as client:
+        response = client.post(
+            "/agents/evidence-workflow",
+            json={
+                "research_question": "What does the study report?",
+                "retrieved_evidence": "Study A reports an association.",
+            },
+        )
+
+    assert response.status_code == 200
+    assert response.json() == expected
+    assert captured == {
+        "research_question": "What does the study report?",
+        "retrieved_evidence": "Study A reports an association.",
+    }
