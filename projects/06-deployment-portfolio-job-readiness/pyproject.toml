@@ -1,0 +1,15 @@
+
+[project]
+name = "production-ready-multi-agent-rag-platform"
+description = "Independent Multi-Agent RAG Platform."
+dependencies = [
+    "fastapi==0.168.3",
+    "langgraph==1.3.5",
+    "uvicorn==0.58.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+]

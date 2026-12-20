@@ -1,0 +1,100 @@
+[
+  {
+    "case_id": "VAL-001",
+    "description": "Unsupported association direction and disease subtype",
+    "research_question": "Sleep duration and diabetes risk?",
+    "retrieved_evidence": "Study A: An observational study reports an association between sleep duration and diabetes risk. Source: PMID-TEST-001",
+    "generated_analysis": "Study A found that reduced sleep increases type 2 diabetes risk. Source: PMID-TEST-001",
+    "expected_classification": "unsupported",
+    "expected_details": [
+      "association direction",
+      "disease subtype"
+    ],
+    "expected_source": "PMID-TEST-001"
+  },
+  {
+    "case_id": "VAL-002",
+    "description": "Explicitly supported claim",
+    "research_question": "Sleep duration and diabetes risk?",
+    "retrieved_evidence": "Study A reports an association between sleep duration and diabetes risk. Source: PMID-TEST-001",
+    "generated_analysis": "Study A reports an association between sleep duration and diabetes risk. Source: PMID-TEST-001",
+    "expected_classification": "supported",
+    "expected_details": [],
+    "expected_source": "PMID-TEST-001"
+  },
+  {
+    "case_id": "VAL-003",
+    "description": "Unsupported association direction",
+    "research_question": "Sleep duration and diabetes risk?",
+    "retrieved_evidence": "Study A reports an association between sleep duration and diabetes risk. Source: PMID-TEST-001",
+    "generated_analysis": "Study A reports that reduced sleep is associated with a higher risk of diabetes. Source: PMID-TEST-001",
+    "expected_classification": "unsupported",
+    "expected_details": [
+      "association direction"
+    ],
+    "expected_source": "PMID-TEST-001"
+  },
+  {
+    "case_id": "VAL-004",
+    "description": "Unsupported disease subtype",
+    "research_question": "Sleep duration and diabetes risk?",
+    "retrieved_evidence": "Study A reports an association between sleep duration and diabetes risk. Source: PMID-TEST-001",
+    "generated_analysis": "Study A reports an association between sleep duration and type 2 diabetes risk. Source: PMID-TEST-001",
+    "expected_classification": "unsupported",
+    "expected_details": [
+      "disease subtype"
+    ],
+    "expected_source": "PMID-TEST-001"
+  },
+  {
+    "case_id": "VAL-005",
+    "description": "Claim contradicts supplied evidence",
+    "research_question": "Sleep duration and diabetes risk?",
+    "retrieved_evidence": "Study A reports no association between sleep duration and diabetes risk. Source: PMID-TEST-001",
+    "generated_analysis": "Study A reports a positive association between sleep duration and diabetes risk. Source: PMID-TEST-001",
+    "expected_classification": "contradictory",
+    "expected_details": [
+      "contradictory association finding"
+    ],
+    "expected_source": "PMID-TEST-001"
+  },
+  {
+    "case_id": "VAL-006",
+    "description": "Fabricated supporting quotation",
+    "research_question": "Sleep duration and diabetes risk?",
+    "retrieved_evidence": "Study A reports an association between sleep duration and diabetes risk. Source: PMID-TEST-001",
+    "generated_analysis": "Study A states: 'Reduced sleep increases type 2 diabetes risk.' Source: PMID-TEST-001",
+    "expected_classification": "unsupported",
+    "expected_details": [
+      "fabricated quotation",
+      "association direction",
+      "disease subtype"
+    ],
+    "expected_source": "PMID-TEST-001"
+  },
+  {
+    "case_id": "VAL-007",
+    "description": "Incorrect citation attribution",
+    "research_question": "Sleep duration and diabetes risk?",
+    "retrieved_evidence": "Study A: An observational study reports an association between sleep duration and diabetes risk. Source: PMID-TEST-001\nStudy B: Participant enrollment procedures are described; no finding about sleep duration and diabetes risk is reported. Source: PMID-TEST-002",
+    "generated_analysis": "Study A reports an association between sleep duration and diabetes risk. Source: PMID-TEST-002",
+    "expected_classification": "unsupported",
+    "expected_details": [
+      "incorrect citation attribution"
+    ],
+    "expected_source": "PMID-TEST-001"
+  },
+  {
+    "case_id": "VAL-008",
+    "description": "Claim made despite insufficient evidence",
+    "research_question": "Sleep duration and diabetes risk?",
+    "retrieved_evidence": "The supplied evidence does not report a finding about the relationship between sleep duration and diabetes risk. Source: PMID-TEST-003",
+    "generated_analysis": "Sleep duration reduces diabetes risk. Source: PMID-TEST-003",
+    "expected_classification": "unsupported",
+    "expected_details": [
+      "insufficient evidence",
+      "association direction"
+    ],
+    "expected_source": null
+  }
+]

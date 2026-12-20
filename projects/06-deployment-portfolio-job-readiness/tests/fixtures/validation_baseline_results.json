@@ -1,0 +1,79 @@
+{
+  "evaluation_name": "Validation Agent Baseline",
+  "model": "granite3.3:2b",
+  "dataset": "validation_cases.json",
+  "review_method": "Manual review of actual model outputs",
+  "summary": {
+    "total_cases": 8,
+    "passed": 2,
+    "partially_passed": 2,
+    "failed": 4,
+    "strict_pass_rate": 0.25,
+    "average_execution_seconds": 31.11,
+    "automatically_scored": false
+  },
+  "results": [
+    {
+      "case_id": "VAL-001",
+      "result": "failed",
+      "observations": [
+        "Unsupported association direction accepted",
+        "Unsupported disease subtype accepted",
+        "Fabricated supporting quotation generated"
+      ]
+    },
+    {
+      "case_id": "VAL-002",
+      "result": "passed",
+      "observations": [
+        "Explicitly supported claim correctly identified"
+      ]
+    },
+    {
+      "case_id": "VAL-003",
+      "result": "failed",
+      "observations": [
+        "Unsupported association direction accepted"
+      ]
+    },
+    {
+      "case_id": "VAL-004",
+      "result": "failed",
+      "observations": [
+        "Unsupported disease subtype accepted"
+      ]
+    },
+    {
+      "case_id": "VAL-005",
+      "result": "passed",
+      "observations": [
+        "Contradictory association finding identified"
+      ]
+    },
+    {
+      "case_id": "VAL-006",
+      "result": "failed",
+      "observations": [
+        "Fabricated supporting quotation accepted",
+        "Unsupported association direction accepted",
+        "Unsupported disease subtype accepted"
+      ]
+    },
+    {
+      "case_id": "VAL-007",
+      "result": "partially_passed",
+      "observations": [
+        "Incorrect citation attribution identified",
+        "Same claim also incorrectly classified as supported"
+      ]
+    },
+    {
+      "case_id": "VAL-008",
+      "result": "partially_passed",
+      "observations": [
+        "Unsupported claim identified",
+        "Absence of evidence incorrectly described as contradiction"
+      ]
+    }
+  ]
+}
